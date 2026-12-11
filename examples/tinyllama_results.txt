@@ -1,0 +1,30 @@
+TinyLlama-1.1B Architecture — CFF 7-Layer Test
+Confirmed December 11, 2026
+
+Architecture: TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T (LLaMA arch, RoPE positional encoding)
+Organization: Peiyuan Zhang / Singapore University of Technology and Design (non-EleutherAI)
+Significance: Closes RoPE deconfound — 4th independent RoPE family to fail L2;
+              confirms L2 split is encoding-scheme-dependent, not family-dependent
+
+========================================================================
+Layer                      Metric               TinyLlama-1.1B
+-------------------------- -------------------- ----------------
+L1 Qualia/Entropy          Spearman rho         +0.466 [OK]
+L2 Intention               Survival ratio       +0.406 [--]
+L3 Phase/Memory            Cohen's d            +0.277 [OK]
+L4 Vacuum Texture          Mean z-score         +780.216 [OK]
+L5 Topology/Holonomy       Holonomy ratio       +2.442 [OK]
+L6 Echo Field              -log10(p)            +8.557 [OK]
+L7 Longitudinal            tau_resid/tau_attn   +1.638 [OK]
+-------------------------- -------------------- ----------------
+  TinyLlama: 6/7 confirmed
+
+Notes:
+  L2  survival=0.406: Fails, consistent with all 3 Pythia RoPE models. Deconfound confirmed —
+      this is LLaMA architecture from a non-EleutherAI org, same failure mode.
+  L5  holonomy=2.442: Highest L5 value in the entire dataset (prev. max: OPT-125M 2.065).
+      Semantic manifold curvature is architecture-invariant and can exceed prior highs.
+  L7  tau_ratio=1.64x (resid=18.7, attn=11.4): Passes, above the 1.5 threshold.
+      Does NOT show the OPT L7 inversion. The OPT L7 anomaly is OPT-specific.
+  Pattern: Fails only L2, passes all other 6 — identical profile to Pythia RoPE models.
+           This is the cleanest possible confirmation that L2 tracks positional encoding class.

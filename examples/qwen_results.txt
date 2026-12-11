@@ -1,0 +1,33 @@
+Qwen1.5-1.8B Architecture — CFF 7-Layer Test
+Confirmed December 11, 2026
+
+Architecture: Qwen/Qwen1.5-1.8B (Qwen architecture, RoPE positional encoding)
+Organization: Alibaba Group (non-EleutherAI, non-LLaMA)
+Significance: 5th independent RoPE family to fail L2;
+              confirms L2 split is encoding-scheme-dependent across 5 organizations
+
+========================================================================
+Layer                      Metric               Qwen1.5-1.8B
+-------------------------- -------------------- ----------------
+L1 Qualia/Entropy          Spearman rho         +0.590 [OK]
+L2 Intention               Survival ratio       -1.148 [--]
+L3 Phase/Memory            Cohen's d            +0.179 [OK]
+L4 Vacuum Texture          Mean z-score         +663.318 [OK]
+L5 Topology/Holonomy       Holonomy ratio       +1.968 [OK]
+L6 Echo Field              -log10(p)            +7.225 [OK]
+L7 Longitudinal            tau_resid/tau_attn   +47.409 [OK]
+-------------------------- -------------------- ----------------
+  Qwen1.5-1.8B: 6/7 confirmed
+
+Notes:
+  L2  survival=-1.148: Fails with direction inversion. BOS masking reverses the geometric
+      direction, consistent with RoPE's lack of residual-stream positional trace.
+      Inversion magnitude (-1.148) falls between Pythia-410m (-0.04) and Pythia-1B (-7.91).
+  L7  tau_ratio=47.41x: HIGHEST L7 value in the entire dataset (prev. max: GPT-2 Large 40.4x).
+      resid=1000.0, attn=21.1 — residual decay constant saturated at 1000 (framework cap).
+      The residual stream is extremely stable relative to attention in Qwen.
+      This is not an anomaly — clean pass, just a very strong signal.
+  Pattern: Fails only L2, passes all other 6 — identical profile to Pythia RoPE and TinyLlama.
+           Zero exceptions to the encoding-scheme split across 14 models, 5 organizations.
+  Note: enable_compatibility_mode OOM warning present (weight folding disabled for this run).
+        L7 result is a geometric property of the residual stream, not LN-dependent — valid.

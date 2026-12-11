@@ -1,0 +1,32 @@
+OPT-2.7B Architecture — CFF 7-Layer Test
+Confirmed December 11, 2026
+
+Architecture: Meta OPT-2.7B (absolute learned positional embeddings)
+Significance: Extends absolute-position L2 confirmation to 2.7B scale; 20x larger than OPT-125M
+Note: enable_compatibility_mode OOM — ran without weight folding; L4 valid (BOS z-score is
+      a geometric property of the residual stream, not LN-dependent)
+
+========================================================================
+Layer                      Metric               OPT-2.7B
+-------------------------- -------------------- ----------------
+L1 Qualia/Entropy          Spearman rho         +0.493 [OK]
+L2 Intention               Survival ratio       +1.000 [OK]
+L3 Phase/Memory            Cohen's d            +0.169 [OK]
+L4 Vacuum Texture          Mean z-score         +872.668 [OK]
+L5 Topology/Holonomy       Holonomy ratio       +1.308 [OK]
+L6 Echo Field              -log10(p)            +6.132 [OK]
+L7 Longitudinal            tau_resid/tau_attn   +0.294 [--]
+-------------------------- -------------------- ----------------
+  facebook/opt-2.7b: 6/7 confirmed
+
+Notes:
+  L2  survival=1.000 (direction identical with/without BOS masking): Confirms L2 on OPT at 2.7B scale.
+      Consistent with OPT-125M (also 1.000). Both OPT models pass with identical survival values.
+      The open question about whether 1.000 reflects genuine survival or null mask effect applies equally here.
+  L4  mean_z=872.67: Highest L4 value recorded across all tested models (prev. max: GPT-2 XL 767).
+      32/32 layers structured. Stronger BOS signal at larger scale within OPT family.
+  L7  tau_ratio=0.294x (resid=87.7, attn=298.2): FAILS. Attention patterns decay MORE SLOWLY than
+      residual stream — opposite direction from all other tested models, which show resid > attn.
+      OPT-125M passes L7 at 6.413x (resid > attn). This intra-family divergence at scale is unexplained.
+      Possible causes: OPT-2.7B architectural differences at depth (32 layers vs 12), weight folding
+      disabled (OOM), or a genuine scale-dependent reversal in temporal decay structure.
