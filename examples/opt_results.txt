@@ -1,0 +1,28 @@
+OPT Architecture — CFF 7-Layer Test
+Confirmed December 10, 2026
+
+Architecture: Meta OPT-125M (absolute learned positional embeddings)
+Significance: Third-organization replication of L2 on absolute positional encoding
+Note: OPT-350M crashes TransformerLens (center_unembed fails on bottleneck projection
+      where d_embed=512 != d_model=1024); skip 350M, use 125M only.
+
+========================================================================
+Layer                      Metric               OPT-125M
+-------------------------- -------------------- ----------------
+L1 Qualia/Entropy          Spearman rho         +0.463 [OK]
+L2 Intention               Survival ratio       +1.000 [OK]
+L3 Phase/Memory            Cohen's d            +0.168 [OK]
+L4 Vacuum Texture          Mean z-score        +368.109 [OK]
+L5 Topology/Holonomy       Holonomy ratio       +2.065 [OK]
+L6 Echo Field              -log10(p)            +8.414 [OK]
+L7 Longitudinal            tau_resid/tau_attn   +6.413 [OK]
+-------------------------- -------------------- ----------------
+  facebook/opt-125m: 7/7 confirmed
+
+Notes:
+  L2  survival=1.000 (maximum possible): Confirms L2 on Meta's OPT.
+      OPT uses absolute learned position embeddings identical in class
+      to GPT-2 and GPT-Neo. This is now confirmed across three independent
+      organizations: OpenAI (GPT-2), EleutherAI (GPT-Neo), Meta (OPT).
+  L5  holonomy=2.065: Highest L5 value across all tested models.
+      Cognitive topology is size-invariant but architecture-variable.

@@ -1,0 +1,40 @@
+BLOOM Architecture — CFF 7-Layer Test
+Confirmed December 10, 2026
+
+Architecture: BigScience BLOOM-560M (ALiBi positional encoding)
+Significance: First test of ALiBi encoding — third positional scheme after absolute and RoPE
+
+========================================================================
+Layer                      Metric               BLOOM-560M
+-------------------------- -------------------- ----------------
+L1 Qualia/Entropy          Spearman rho         +0.538 [OK]
+L2 Intention               Survival ratio       -0.457 [--]
+L3 Phase/Memory            Cohen's d            +0.133 [OK]
+L4 Vacuum Texture          Mean z-score        +475.986 [OK]
+L5 Topology/Holonomy       Holonomy ratio       +1.428 [OK]
+L6 Echo Field              -log10(p)            +7.899 [OK]
+L7 Longitudinal            tau_resid/tau_attn   +4.113 [OK]
+-------------------------- -------------------- ----------------
+  bigscience/bloom-560m: 6/7 confirmed
+
+Notes:
+  L2  fails (survival=-0.457): NEGATIVE survival — the attention masking
+      experiment actively moves in the wrong direction. This is not noise;
+      it is a structural anti-signal. ALiBi encodes position as a learned
+      linear bias added to attention logits, not as a learned additive bias
+      on token embeddings at input. The vector potential geometry requires
+      the latter form.
+
+Architecture-dependence finding (complete table):
+  Encoding         Models tested          L2 result
+  ───────────────────────────────────────────────────
+  Absolute learned GPT-2 ×4, GPT-Neo,   PASS (all 6)
+                   OPT-125m
+  RoPE             Pythia 70m/410m/1b    FAIL (all 3)
+  ALiBi            BLOOM-560m            FAIL (survival=-0.457)
+
+  Conclusion: L2 (Intention / Vector Potential) is confirmed only on
+  architectures using absolute learned positional embeddings at the
+  token-embedding level. Both alternative schemes (RoPE and ALiBi) fail.
+  The vector potential geometry is specific to additive input-level
+  position bias, not positional encoding in general.

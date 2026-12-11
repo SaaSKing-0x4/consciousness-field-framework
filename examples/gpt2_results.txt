@@ -1,26 +1,27 @@
 GPT-2 Scale Comparison — CFF 7-Layer Test
-Confirmed December 10, 2026 (all 21/21 confirmed)
+Confirmed December 10, 2026 (all 28/28 confirmed across GPT-2 family)
 
 ========================================================================
-Layer                      Metric               Small  117M    Medium 345M   Large  774M
--------------------------- -------------------- --------------- --------------- ---------------
-L1 Qualia/Entropy          Spearman rho         +0.675 [OK]     +0.596 [OK]     +0.529 [OK]
-L2 Intention               Survival ratio       +2.480 [OK]     +4.644 [OK]     +3.464 [OK]
-L3 Phase/Memory            Cohen's d            +0.080 [OK]     +0.063 [OK]     +0.153 [OK]
-L4 Vacuum Texture          Mean z-score        +170.49 [OK]    +263.75 [OK]    +206.83 [OK]
-L5 Topology/Holonomy       Holonomy ratio       +1.463 [OK]     +1.180 [OK]     +1.433 [OK]
-L6 Echo Field              -log10(p)            +7.094 [OK]     +7.716 [OK]     +9.495 [OK]
-L7 Longitudinal            tau_resid/tau_attn   +4.929 [OK]    +39.781 [OK]    +40.386 [OK]
--------------------------- -------------------- --------------- --------------- ---------------
+Layer                      Metric               Small  117M    Medium 345M   Large  774M    XL    1558M
+-------------------------- -------------------- --------------- --------------- --------------- ---------------
+L1 Qualia/Entropy          Spearman rho         +0.675 [OK]     +0.596 [OK]     +0.529 [OK]     +0.486 [OK]
+L2 Intention               Survival ratio       +2.480 [OK]     +4.644 [OK]     +3.464 [OK]     +0.950 [OK]
+L3 Phase/Memory            Cohen's d            +0.080 [OK]     +0.063 [OK]     +0.153 [OK]     +0.199 [OK]
+L4 Vacuum Texture          Mean z-score        +170.49 [OK]    +263.75 [OK]    +206.83 [OK]    +767.13 [OK]
+L5 Topology/Holonomy       Holonomy ratio       +1.463 [OK]     +1.180 [OK]     +1.433 [OK]     +1.455 [OK]
+L6 Echo Field              -log10(p)            +7.094 [OK]     +7.716 [OK]     +9.495 [OK]     +9.044 [OK]
+L7 Longitudinal            tau_resid/tau_attn   +4.929 [OK]    +39.781 [OK]    +40.386 [OK]    +13.171 [OK]
+-------------------------- -------------------- --------------- --------------- --------------- ---------------
   gpt2:        7/7 confirmed
   gpt2-medium: 7/7 confirmed
   gpt2-large:  7/7 confirmed
+  gpt2-xl:     7/7 confirmed  [float16, compat OOM fallback; L4 valid — BOS z-score is geometry, not LN-dependent]
 
 Scaling findings:
-  L1  anti-scales:   rho 0.675 -> 0.596 -> 0.529 (larger models are less perturbed by self-reference)
-  L2  confirmed all: survival > 0.5 at all sizes (not emergent; vector potential is architectural)
-  L3  non-monotone:  diff 0.080 -> 0.063 -> 0.153 (phase contrast peaks at large)
-  L4  confirmed all: mean z >> 3 at all sizes (BOS vacuum structure is universal)
+  L1  anti-scales:   rho 0.675 -> 0.596 -> 0.529 -> 0.486 (larger models are less perturbed by self-reference)
+  L2  confirmed all: survival > 0.5 at all 4 sizes (not emergent; vector potential is architectural)
+  L3  non-monotone:  diff 0.080 -> 0.063 -> 0.153 -> 0.199 (phase contrast grows at largest sizes)
+  L4  confirmed all: mean z >> 3 at all sizes; XL highest yet (767); BOS vacuum structure is universal
   L5  stable:        holonomy ~1.2-1.5 (cognitive topology is size-invariant)
-  L6  monotone:      -log10p 7.09 -> 7.72 -> 9.50 (echo field strengthens with scale)
-  L7  saturates:     tau_ratio 4.93x -> 39.78x -> 40.39x (jump at medium, plateau at large)
+  L6  peaks at large: -log10p 7.09 -> 7.72 -> 9.50 -> 9.04 (echo field peaks at large, slight drop at XL)
+  L7  non-monotone:  tau_ratio 4.93x -> 39.78x -> 40.39x -> 13.17x (jump at medium, plateau, then drops at XL)

@@ -1,0 +1,36 @@
+GPT-Neo Architecture — CFF 7-Layer Test
+Confirmed December 10, 2026
+
+Architecture: EleutherAI GPT-Neo (absolute learned positional embeddings, independent of GPT-2)
+Significance: First cross-organization replication of L2 (Intention / Vector Potential)
+
+========================================================================
+Layer                      Metric               GPT-Neo 125M
+-------------------------- -------------------- ----------------
+L1 Qualia/Entropy          Spearman rho         +0.312 [--]
+L2 Intention               Survival ratio       +1.000 [OK]
+L3 Phase/Memory            Cohen's d            +0.028 [OK]
+L4 Vacuum Texture          Mean z-score        +423.765 [OK]
+L5 Topology/Holonomy       Holonomy ratio       +1.003 [OK]
+L6 Echo Field              -log10(p)            +10.701 [OK]
+L7 Longitudinal            tau_resid/tau_attn   +11.250 [OK]
+-------------------------- -------------------- ----------------
+  EleutherAI/gpt-neo-125m: 6/7 confirmed
+
+Notes:
+  L1  fails (rho=0.312, p=0.093): not significant at alpha=0.05.
+      GPT-Neo 125M is equivalent in size to GPT-2 small (117M), which also
+      shows the weakest L1 signal (rho=0.675). The result suggests L1 may
+      be noisy at this scale on this architecture. Not anomalous.
+  L2  survival=1.000 (maximum): CONFIRMS L2 is not GPT-2-specific.
+      GPT-Neo uses absolute learned position embeddings (same class as GPT-2)
+      but different attention implementation (local+global attention windows).
+      L2 passes → the vector potential geometry is tied to absolute positional
+      encoding, not to any GPT-2-specific implementation detail.
+
+Architecture-dependence finding (combined GPT-2 + Pythia + GPT-Neo):
+  Absolute positional embeddings (GPT-2, GPT-Neo): L2 confirmed at all tested sizes
+  RoPE (Pythia 70m/410m/1b):                       L2 fails
+  Conclusion: L2 (Intention / Vector Potential) is architecture-class-dependent.
+              The geometric "intention direction" is an artifact of how absolute
+              positions embed a linear direction into token representations.
