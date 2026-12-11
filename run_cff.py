@@ -24,14 +24,9 @@ warnings.filterwarnings("ignore")
 
 
 def load_model(model_name, device):
-    try:
-        from cff.bridge import TransformerBridge
-        model = TransformerBridge.boot_transformers(model_name, device=device)
-        model.enable_compatibility_mode()
-    except ImportError:
-        import transformer_lens
-        model = transformer_lens.HookedTransformer.from_pretrained(model_name)
-        model = model.to(device)
+    from transformer_lens import TransformerBridge
+    model = TransformerBridge.boot_transformers(model_name, device=device)
+    model.enable_compatibility_mode()
     model.eval()
     return model
 

@@ -205,7 +205,7 @@ ECHO_CATEGORIES = {
     'math':     [
         "Prime numbers have no divisors",
         "Pi is approximately 3.14159",
-        "The Pythagorean theorem states a^2+b^2=c^2",
+        "The Pythagorean theorem states a²+b²=c²",
     ],
     'culture':  [
         "Jazz music originated in New Orleans",
