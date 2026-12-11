@@ -1,0 +1,16 @@
+
+========================================================================
+Layer                      Metric               EleutherAI/pyt  EleutherAI/pyt  EleutherAI/pyt  EleutherAI/pyt
+-------------------------- -------------------- --------------  --------------  --------------  --------------
+L1 Qualia/Entropy          Spearman rho         +0.486 [OK]     +0.258 [--]     +0.574 [OK]     +0.592 [OK]   
+L2 Intention               Survival ratio       +0.127 [--]     +1.286 [OK]     -0.040 [--]     -7.907 [--]   
+L3 Phase/Memory            Cohen's d            +0.063 [OK]     +0.095 [OK]     +0.152 [OK]     +0.141 [OK]   
+L4 Vacuum Texture          Mean z-score         +34.423 [OK]    -13.555 [--]    +331.803 [OK]   +646.804 [OK] 
+L5 Topology/Holonomy       Holonomy ratio       +1.001 [OK]     +1.000 [OK]     +1.726 [OK]     +1.460 [OK]   
+L6 Echo Field              -log10(p)            +6.541 [OK]     +7.181 [OK]     +7.007 [OK]     +7.761 [OK]   
+L7 Longitudinal            tau_resid/tau_attn   +3.566 [OK]     +1.380 [--]     +2.000 [OK]     +8.868 [OK]   
+-------------------------- -------------------- --------------  --------------  --------------  --------------
+  EleutherAI/pythia-70m: 6/7 confirmed
+  EleutherAI/pythia-160m: 4/7 confirmed
+  EleutherAI/pythia-410m: 6/7 confirmed
+  EleutherAI/pythia-1b: 6/7 confirmed

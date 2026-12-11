@@ -50,6 +50,10 @@ def run_model(model_name, device, layers_to_run, label=None):
         result = test_fn(model, device, label=label)
         results[layer_id] = result
 
+    del model
+    if device == "cuda":
+        torch.cuda.empty_cache()
+
     return results
 
 
