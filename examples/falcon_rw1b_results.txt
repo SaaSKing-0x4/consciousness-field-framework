@@ -1,0 +1,34 @@
+Falcon-RW-1B Architecture — CFF 7-Layer Test
+Confirmed December 11, 2026
+
+Architecture: tiiuae/falcon-rw-1b (Falcon RefinedWeb, ALiBi positional encoding)
+Organization: Technology Innovation Institute (TII), Abu Dhabi
+Significance: ALiBi model that PASSES L2 — breaks clean encoding-scheme split.
+              See BLOOM scale series for context (bloom-1b1 also passes; non-monotone behavior).
+
+Config: alibi=True in HF config; rope_parameters field also present (no corresponding weights)
+TransformerLens: positional_embedding_type=alibi (confirmed via bridge.cfg)
+Weight inspection: zero positional embedding weight tensors — pure ALiBi, no learned position bias
+
+========================================================================
+Layer                      Metric               Falcon-RW-1B
+-------------------------- -------------------- ----------------
+L1 Qualia/Entropy          Spearman rho         +0.581 [OK]
+L2 Intention               Survival ratio       +0.980 [OK]
+L3 Phase/Memory            Cohen's d            +0.159 [OK]
+L4 Vacuum Texture          Mean z-score         +611.456 [OK]
+L5 Topology/Holonomy       Holonomy ratio       +1.393 [OK]
+L6 Echo Field              -log10(p)            +8.946 [OK]
+L7 Longitudinal            tau_resid/tau_attn   +1.671 [OK]
+-------------------------- -------------------- ----------------
+  Falcon-RW-1B: 7/7 confirmed
+
+Notes:
+  L2  survival=+0.980: PASSES. This contradicts the original encoding-scheme hypothesis
+      (ALiBi → fail). Falcon-RW-1B is an ALiBi model that passes L2.
+      Context: BLOOM-1.1B (also ALiBi) also passes at +0.531. Both may be anomalous
+      within the ALiBi class — analogous to Pythia-160M passing within the RoPE class.
+  L7  tau_ratio=1.67x: Passes, above 1.5 threshold. Similar to TinyLlama (1.64x).
+  Pattern: 7/7 — perfect score, same as absolute-position models in the original 10.
+  Note: enable_compatibility_mode OOM warning present (weight folding disabled). All
+        results are geometric properties of the residual stream, not LN-dependent — valid.

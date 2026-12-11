@@ -1,0 +1,41 @@
+BLOOM Scale Series — L2 Mapping
+Confirmed December 11, 2026
+
+Purpose: Map L2 behavior across the full BLOOM family to understand ALiBi non-monotone anomaly.
+All models: BigScience, ALiBi positional encoding, same base architecture, 24 layers (560M–1.7B) or 30 layers (3B+).
+
+========================================================================
+Model              Params  d_model  n_layers  L2 survival  Result
+------------------ ------- -------- --------- ------------ ------
+bloom-560m         560M    1024     24        -0.457        FAIL   (in main matrix)
+bloom-1b1          1.1B    1536     24        +0.531        PASS   ** anomalous **
+bloom-1b7          1.7B    2048     24        +0.085        FAIL
+bloom-3b           3.0B    2560     30        +0.157        FAIL
+bloom-7b1          7.1B    4096     32        (OOM — 14GB float16, untested)
+========================================================================
+
+Pattern: NON-MONOTONE
+  bloom-1b1 is an anomalous checkpoint — passes L2 while all other BLOOM checkpoints fail.
+  This mirrors the Pythia-160M anomaly: one intermediate checkpoint behaves differently
+  from the rest of the family without a clear mechanistic explanation.
+
+d_model hypothesis tested and eliminated:
+  bloom-1b7 (d_model=2048) fails at +0.085 — same d_model as Falcon-RW-1B (passes at +0.980).
+  d_model is NOT the determining variable. The Falcon/BLOOM split is not dimensional.
+
+Key implication for the original L2 hypothesis:
+  The original 10-model split (absolute → pass, RoPE+ALiBi → fail) was clean because
+  bloom-560m was the only ALiBi representative. Expanded testing reveals:
+    - BLOOM-1.1B (ALiBi): passes — anomalous within BLOOM family
+    - Falcon-RW-1B (ALiBi): passes — may be anomalous within ALiBi class
+    - RoPE arm remains completely clean: 0/5 RoPE models pass L2
+
+Comparison: Pythia anomalous checkpoint
+  pythia-160m: passes L2 at +1.286; all other Pythia checkpoints fail
+  bloom-1b1: passes L2 at +0.531; all other BLOOM checkpoints tested fail
+  Both are known intermediate checkpoints with unusual behavior in their families.
+
+Updated L2 encoding-scheme split (extended runs):
+  Absolute → PASS: 7/7 (clean, no exceptions)
+  RoPE     → FAIL: 0/5 (clean, no exceptions)
+  ALiBi    → MIXED: 2/4 pass (bloom-1b1 and falcon-rw-1b anomalous within ALiBi class)

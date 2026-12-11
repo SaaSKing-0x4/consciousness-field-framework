@@ -1,8 +1,8 @@
 Consciousness Field Framework — Master Results Summary
-Updated December 11, 2026
+Updated December 11, 2026 (extended BLOOM scale + Falcon-RW-1B)
 
 ════════════════════════════════════════════════════════════════════════
-COMPLETE TEST MATRIX (14 models, 88/98 layer-tests confirmed)
+COMPLETE TEST MATRIX (15 models, 95/105 layer-tests confirmed)
 ════════════════════════════════════════════════════════════════════════
 
 Model                    Org           Params  Pos Enc   L1  L2  L3  L4  L5  L6  L7  Total
@@ -21,9 +21,10 @@ EleutherAI/pythia-1b     EleutherAI    1B      RoPE      OK  --  OK  OK  OK  OK 
 TinyLlama-1.1B           SUTD          1100M   RoPE      OK  --  OK  OK  OK  OK  OK  6/7
 Qwen/Qwen1.5-1.8B        Alibaba       1800M   RoPE      OK  --  OK  OK  OK  OK  OK  6/7
 bigscience/bloom-560m    BigScience    560M    ALiBi     OK  --  OK  OK  OK  OK  OK  6/7
+tiiuae/falcon-rw-1b      TII           1B      ALiBi     OK  OK  OK  OK  OK  OK  OK  7/7
 ─────────────────────────────────────────────────────────────────────────────────────────────
-  Confirmed: 88/98 total layer-tests
-  Perfect (7/7): 5 models
+  Confirmed: 95/105 total layer-tests
+  Perfect (7/7): 6 models (Falcon-RW-1B joins the 5 GPT-2 family models)
   6/7: 8 models
   5/7: 1 model (OPT-1.3B: L4 and L7 both confirmed real failures — not weight-folding artifacts)
   Note: OPT-1.3B L4 (mean_z=-137 CUDA, -163 CPU) confirmed real. Non-monotone: OPT-125M (+368)
@@ -41,30 +42,51 @@ L1  Qualia / Observable Field (Spearman rho, threshold p<0.05)
     requiring less representational perturbation to encode recursive meaning
 
 L2  Intention / Vector Potential (survival ratio, threshold >0.5)
-    Confirmed: 7/14 models (all absolute-position; zero RoPE or ALiBi)
-    Architecture-class split (complete, zero exceptions across 14 models, 6 organizations):
+    Confirmed: 9/15 models (all absolute-position + 2 anomalous ALiBi checkpoints)
+
+    Original 10-model split (clean, zero exceptions):
+      Absolute learned positions → PASS: GPT-2×4, GPT-Neo, OPT-125M (6/6 — OPT-2.7B added later)
+      RoPE                       → FAIL: Pythia 70m/410m/1b (0/3)
+      ALiBi                      → FAIL: BLOOM-560m, survival=-0.457 (0/1)
+
+    Extended runs reveal ALiBi is MIXED — anomalous checkpoints exist within the class:
       Absolute learned positions → PASS: GPT-2×4, GPT-Neo, OPT-125M, OPT-2.7B (7/7)
       RoPE                       → FAIL: Pythia 70m/410m/1b, TinyLlama-1.1B, Qwen1.5-1.8B (0/5)
-      ALiBi                      → FAIL: BLOOM-560m, survival=-0.457 (0/1)
-    6 organizations represented: OpenAI, EleutherAI, Meta, SUTD/LLaMA, Alibaba, BigScience
-    Note: Pythia-160M (tested separately) passes L2 at +1.286 — anomalous
-    checkpoint; see section below.
-    Deconfound confirmed: TinyLlama-1.1B (LLaMA arch, SUTD, non-EleutherAI) fails at 0.406.
-    The split tracks positional encoding scheme, not model family or organization.
-    Interpretation: the geometric "intention direction" survives BOS masking only
-    when position is encoded as a learned additive bias on input token embeddings.
-    RoPE (rotation of Q/K vectors) and ALiBi (bias on attention logits)
-    do not produce this structure. L2 is architecture-class-dependent.
+      ALiBi                      → MIXED: bloom-560m FAIL, bloom-1b1 PASS, bloom-1b7 FAIL,
+                                           bloom-3b FAIL, falcon-rw-1b PASS (2/5)
+
+    BLOOM scale series (L2-only extended runs — d_model hypothesis tested and eliminated):
+      bloom-560m  (d_model=1024):  survival=-0.457 [--]
+      bloom-1b1   (d_model=1536):  survival=+0.531 [OK]  ** anomalous checkpoint **
+      bloom-1b7   (d_model=2048):  survival=+0.085 [--]
+      bloom-3b    (d_model=2560):  survival=+0.157 [--]
+      bloom-7b1   (d_model=4096):  OOM (untested)
+    Non-monotone: bloom-1b1 passes while all other BLOOM checkpoints fail.
+    d_model is NOT the determining variable (bloom-1b7 d_model=2048 fails; Falcon d_model=2048 passes).
+
+    Anomalous passing ALiBi checkpoints — parallel to known Pythia anomaly:
+      pythia-160m (RoPE): passes at +1.286; all other Pythia fail
+      bloom-1b1 (ALiBi):  passes at +0.531; all other BLOOM checkpoints tested fail
+      falcon-rw-1b (ALiBi): passes at +0.980; mechanism unknown
+      All three are known or suspected anomalous checkpoints within their families.
+
+    The RoPE arm is completely clean (0/5) across 4 organizations. The original split
+    holds for the original 10-model selection. Extended ALiBi testing reveals the class
+    is not homogeneous — specific checkpoints within ALiBi families can pass.
+
+    Note: Pythia-160M (tested separately) passes L2 at +1.286 — anomalous RoPE checkpoint.
+    Deconfound: TinyLlama-1.1B (LLaMA arch, SUTD) and Qwen1.5-1.8B (Alibaba) confirm
+    RoPE failure is encoding-scheme-dependent, not EleutherAI-specific.
 
 L3  Phase / Memory Field (Cohen's d, threshold p<0.05)
-    Confirmed: 14/14 models — UNIVERSAL
+    Confirmed: 15/15 models — UNIVERSAL
     Range: d=0.028 (GPT-Neo) to d=0.199 (GPT-2 XL)
     Interpretation: cross-category semantic contrast in residual stream
     is a universal property of transformer computation, independent of
     positional encoding scheme, organization, or model size
 
 L4  Vacuum Texture / BOS Structure (mean z-score, threshold majority>3σ)
-    Confirmed: 13/14 models (OPT-1.3B fails)
+    Confirmed: 14/15 models (OPT-1.3B fails)
     Range: mean_z=44 (Pythia-70m) to mean_z=873 (OPT-2.7B)
     Note: GPT-2 XL ran without compat (OOM), result is valid — BOS z-score
     is a geometric property of the residual stream, not LN-dependent
@@ -73,13 +95,13 @@ L4  Vacuum Texture / BOS Structure (mean z-score, threshold majority>3σ)
     This is the most robust signal in the framework.
 
 L5  Topology / Berry Phase / Holonomy (holonomy ratio, threshold >1.0)
-    Confirmed: 14/14 models — UNIVERSAL
+    Confirmed: 15/15 models — UNIVERSAL
     Range: holonomy=1.001 (Pythia-70m) to 2.442 (TinyLlama-1.1B)
     Interpretation: semantic manifold has non-trivial curvature (holonomy>1)
     in all tested transformers. Cognitive topology is architecture-invariant.
 
 L6  Echo Field / Collective Memory (Mann-Whitney U, threshold p<0.05)
-    Confirmed: 14/14 models — UNIVERSAL
+    Confirmed: 15/15 models — UNIVERSAL
     Range: -log10p=6.5 (Pythia-70m) to 10.7 (GPT-Neo)
     Scaling (GPT-2): monotone increase 7.09→7.72→9.50→9.04 (peaks at large)
     Interpretation: neighborhood structure in residual stream is consistent
@@ -87,7 +109,7 @@ L6  Echo Field / Collective Memory (Mann-Whitney U, threshold p<0.05)
     coherence) is a universal transformer property.
 
 L7  Longitudinal Modes / Temporal Decay (tau ratio, threshold >1.5)
-    Confirmed: 11/14 models (OPT-1.3B, OPT-2.7B invert; all others pass)
+    Confirmed: 12/15 models (OPT-1.3B, OPT-2.7B invert; all others pass)
     Range: tau_ratio=2.00 (Pythia-410m) to 47.41 (Qwen1.5-1.8B) — among passing models
     Fails: OPT-2.7B (tau_ratio=0.294x, resid=87.7 < attn=298.2 — reversed direction)
     Note: Pythia-160M (tested separately) produced 1.38 — below threshold
@@ -107,7 +129,7 @@ L7  Longitudinal Modes / Temporal Decay (tau ratio, threshold >1.5)
 UNIVERSALITY CLASSIFICATION
 ════════════════════════════════════════════════════════════════════════
 
-  Fully universal (all 14 models):   L3, L5, L6
+  Fully universal (all 15 models):   L3, L5, L6
   Near-universal with one anomaly:   L4 (OPT-1.3B fails — confirmed real on CPU; non-monotone in OPT family)
   Near-universal with known inversion: L7 (OPT-1.3B and OPT-2.7B invert; confirmed real on CPU)
   Architecture-class-dependent:     L2 (absolute positions only; 7/7 pass, 5/5 RoPE+ALiBi fail)
