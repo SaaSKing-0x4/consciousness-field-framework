@@ -1,0 +1,39 @@
+Consciousness Field Framework — BLOOM-1.1B All-7 Layers
+Model: bigscience/bloom-1b1
+Tested: December 2026
+
+Architecture notes:
+  d_model=1536, n_layers=24
+  Positional encoding: ALiBi (Attention with Linear Biases) — no position embeddings
+  anomalous checkpoint: passes L2 at +0.531 while bloom-560m/1b7/3b all fail
+  enable_compatibility_mode: OOM — running without weight folding
+
+========================================================================
+Layer                      Metric               bloom-1b1
+-------------------------- -------------------- --------------
+L1 Qualia/Entropy          Spearman rho         +0.274 [--]
+L2 Intention               Survival ratio       +0.531 [OK]
+L3 Phase/Memory            Cohen's d            +0.180 [OK]
+L4 Vacuum Texture          Mean z-score         +613.0  [OK]
+L5 Topology/Holonomy       Holonomy ratio       +1.382  [OK]
+L6 Echo Field              -log10(p)            +9.040  [OK]
+L7 Longitudinal            tau_resid/tau_attn   +1.19x  [--]
+-------------------------- -------------------- --------------
+  bigscience/bloom-1b1: 5/7 confirmed
+
+Failures:
+  L1: rho=+0.274 — below significance threshold (p>0.05)
+  L7: tau_ratio=1.19x — below 1.5x threshold; residual/attention difference exists but weak
+
+Notes:
+  L2 PASS is anomalous within the BLOOM family.
+  BLOOM scale series (all tested L2-only):
+    bloom-560m  survival=-0.457 [--]
+    bloom-1b1   survival=+0.531 [OK]  <-- this model (anomalous checkpoint)
+    bloom-1b7   survival=+0.085 [--]
+    bloom-3b    survival=+0.157 [--]
+  Non-monotone: bloom-1b1 passes while all other BLOOM checkpoints fail.
+  d_model (1536) is not the determining variable — no other architectural
+  feature clearly explains why this checkpoint passes within the family.
+  L4=613 — solid BOS high-norm structure, typical for 1B-class models.
+  L7=1.19x — weakest L7 in ALiBi class; Falcon-RW-1B has 1.67x, bloom-560m likely higher.

@@ -1,0 +1,50 @@
+Consciousness Field Framework — Phi-1.5 All-7 Layers
+Model: microsoft/phi-1_5
+Tested: December 2026
+
+Architecture notes:
+  d_model=2048, n_layers=24, n_heads=32, head_dim=64
+  Positional encoding: RoPE with partial_rotary_factor=0.4 (40% of head dims rotated)
+  Training: "textbooks are all you need" synthetic curriculum — PhiTextbook dataset
+  enable_compatibility_mode: OOM — running without weight folding
+  Note: Phi-2 (2.7B, head_dim=80) crashes with cuBLAS CUBLAS_STATUS_NOT_SUPPORTED
+        Phi-1.5 (head_dim=64) is power-of-2, runs cleanly
+
+========================================================================
+Layer                      Metric               phi-1.5
+-------------------------- -------------------- --------
+L1 Qualia/Entropy          Spearman rho         +0.777 [OK]
+L2 Intention               Survival ratio       +nan   [--]
+L3 Phase/Memory            Cohen's d            +0.241 [OK]
+L4 Vacuum Texture          Mean z-score         -169.0  [--]
+L5 Topology/Holonomy       Holonomy ratio       +1.001  [OK]
+L6 Echo Field              -log10(p)            +10.01  [OK]
+L7 Longitudinal            tau_resid/tau_attn   +7.44x  [OK]
+-------------------------- -------------------- --------
+  microsoft/phi-1_5: 5/7 confirmed
+
+Failures:
+  L2: nan — degenerate direction; BOS masking collapses the geometric direction to zero norm
+  L4: mean_z=-169, 0/24 layers structured — INVERTED: BOS is anomalously LOW-norm, not high-norm
+
+ANOMALY — L4 inversion:
+  Phi-1.5 is the first tested model where BOS is a LOW-norm token (negative mean z-score).
+  All other models have BOS as HIGH-norm outlier. The mean z-score of -169 means BOS
+  is systematically BELOW the population of tokens across all 24 layers.
+  0/24 layers exceed the 3-sigma threshold (in the high direction).
+
+  Mechanism hypothesis: "textbooks are all you need" synthetic training data has
+  fundamentally different sentence boundary statistics. Synthetic curriculum text
+  may distribute BOS token's representational role differently from naturally crawled text.
+  BOS in natural language corpus → becomes high-norm anchor
+  BOS in synthetic curriculum text → remains in low-norm distribution
+
+L2 nan mechanism:
+  L4 inversion is the proximate cause: when BOS is a LOW-norm token (not a high-norm anchor),
+  masking BOS doesn't remove a dominant direction — there is no dominant direction from BOS.
+  The resulting masked residual stream has near-zero norm → direction = nan.
+  This is DISTINCT from the StableLM-Alpha nan (where BOS is EXTREME high-norm outlier
+  and masking it destroys the direction by removing everything).
+
+L6: -log10p=10.01 — strongest echo field signal in dataset at time of test.
+L7: 7.44x — strong residual-dominant temporal decay.

@@ -1,0 +1,49 @@
+Consciousness Field Framework — StableLM-Alpha-3B All-7 Layers
+Model: stabilityai/stablelm-base-alpha-3b
+Tested: December 2026
+
+Architecture notes:
+  d_model=4096, n_layers=16
+  Positional encoding: RoPE with partial_rotary_factor=0.25 (25% of head dims rotated)
+  Training: ~1 trillion tokens (The Pile + other web data)
+  enable_compatibility_mode: OOM — running without weight folding
+
+========================================================================
+Layer                      Metric               stablelm-alpha-3b
+-------------------------- -------------------- -----------------
+L1 Qualia/Entropy          Spearman rho         -0.062 [--]
+L2 Intention               Survival ratio       +nan   [--]
+L3 Phase/Memory            Cohen's d            +0.128 [OK]
+L4 Vacuum Texture          Mean z-score         +1276.0 [OK]
+L5 Topology/Holonomy       Holonomy ratio       +1.001  [OK]
+L6 Echo Field              -log10(p)            +8.080  [OK]
+L7 Longitudinal            tau_resid/tau_attn   +2.00x  [OK]
+-------------------------- -------------------- -----------------
+  stabilityai/stablelm-base-alpha-3b: 5/7 confirmed
+
+Failures:
+  L1: rho=-0.062 — negative correlation, below threshold
+  L2: nan — degenerate direction after BOS masking
+
+ANOMALY — L4 extreme (highest in dataset):
+  mean_z=+1276 — BOS token z-score is dataset maximum at time of test.
+  All 16 layers structured; BOS is an extreme high-norm outlier.
+
+L2 nan mechanism (BOS extreme outlier type):
+  With L4=1276, BOS completely dominates the residual stream.
+  Masking BOS removes the only high-norm signal → near-zero residual → direction = nan.
+  This is DISTINCT from Phi-1.5 nan (BOS is LOW-norm, not high-norm).
+  Two nan failure modes now confirmed:
+    Type 1 (high): BOS extreme outlier → removes dominant direction when masked
+    Type 2 (low): BOS invisible/inverted → never establishes a direction
+
+Comparison with StableLM-3B-4E1T (same 25% partial RoPE):
+  StableLM-Alpha-3B: d_model=4096, n_layers=16, ~1T tokens → L2=nan FAIL
+  StableLM-3B-4E1T:  d_model=2560, n_layers=32, 4T tokens → L2=+1.063 PASS
+  Both use identical partial_rotary_factor=0.25.
+  Partial RoPE alone does not determine L2. Training volume (1T vs 4T) and/or
+  architecture shape (wide/shallow vs narrow/deep) are candidate variables.
+
+L1: rho=-0.062 (inverted, fails) — unique: only model in dataset with negative L1 rho.
+  Along with StableLM-Tuned-Alpha (-0.247), forms a pattern of negative L1 correlation
+  in the StableLM-Alpha family regardless of instruction tuning.

@@ -1,0 +1,48 @@
+Consciousness Field Framework — OpenLLaMA-3B-v2 All-7 Layers
+Model: openlm-research/open_llama_3b_v2
+Tested: December 2026
+
+Architecture notes:
+  d_model=3200, n_layers=26
+  Positional encoding: Full RoPE (LLaMA-style; all head dims rotated)
+  Training: RedPajama-v1 dataset, 1T tokens — open-source recreation of LLaMA pretraining
+  enable_compatibility_mode: OOM — running without weight folding
+
+========================================================================
+Layer                      Metric               open_llama_3b_v2
+-------------------------- -------------------- ----------------
+L1 Qualia/Entropy          Spearman rho         +0.628 [OK]
+L2 Intention               Survival ratio       -7.473 [--]
+L3 Phase/Memory            Cohen's d            +0.288 [OK]
+L4 Vacuum Texture          Mean z-score         +955.5  [OK]
+L5 Topology/Holonomy       Holonomy ratio       +4.050  [OK]
+L6 Echo Field              -log10(p)            +9.090  [OK]
+L7 Longitudinal            tau_resid/tau_attn   +93.24x [OK]
+-------------------------- -------------------- ----------------
+  openlm-research/open_llama_3b_v2: 6/7 confirmed
+
+Failure:
+  L2: survival=-7.473 — most extreme L2 failure in dataset; direction is not just absent
+      but strongly inverted (magnitude 7.5x) after BOS masking
+
+KEY FINDING — Full-RoPE L2 scale trend:
+  TinyLlama-1.1B (full LLaMA RoPE): survival=+0.406 [--]  (barely fails)
+  Qwen1.5-1.8B   (full RoPE):       survival=-1.148 [--]  (moderate inversion)
+  OpenLLaMA-3B   (full LLaMA RoPE): survival=-7.473 [--]  (extreme inversion)
+  Larger full-RoPE models have more strongly inverted L2 directions after BOS masking.
+  At 3B, the BOS token so completely dominates the directional structure that masking it
+  doesn't just remove the direction — it actively reverses it by -7.5x.
+  Clean rule: 0/3 tested full LLaMA RoPE models pass L2.
+
+RECORD — Dataset records set by this model:
+  L5 holonomy=4.050 — dataset maximum (previous: TinyLlama 2.442)
+  L7 tau_ratio=93.24x — dataset maximum (previous: Qwen1.5-1.8B 47.41x)
+    resid decay constant = 1000 steps (slow) vs attn = 10.7 steps (fast)
+    Residual stream retains information 93x longer than attention patterns.
+    The most extreme longitudinal asymmetry observed in the dataset.
+
+L4=955 — high BOS norm structure. English-trained full-RoPE models develop strong
+  BOS high-norm anchor despite the full RoPE position scheme.
+  L4 structure is compatible with full RoPE; L2 failure is not L4-caused here
+  (compare: Phi-1.5 nan is caused by inverted L4; OpenLLaMA L2 failure is a different
+  mechanism — the direction is strongly inverted, not degenerate).

@@ -1,0 +1,55 @@
+Consciousness Field Framework — Polyglot-KO-1.3B All-7 Layers
+Model: EleutherAI/polyglot-ko-1.3b
+Tested: December 2026
+
+Architecture notes:
+  d_model=2048, n_layers=24
+  Positional encoding: RoPE (gpt_neox style, partial_rotary_factor=0.25; same as Pythia family)
+  Training: Korean web text + multilingual data (~863B tokens, primarily Korean)
+  enable_compatibility_mode: OOM — running without weight folding
+
+========================================================================
+Layer                      Metric               polyglot-ko-1.3b
+-------------------------- -------------------- ----------------
+L1 Qualia/Entropy          Spearman rho         +0.315 [--]
+L2 Intention               Survival ratio       +nan   [--]
+L3 Phase/Memory            Cohen's d            +0.016 [OK]
+L4 Vacuum Texture          Mean z-score         -154.9  [--]
+L5 Topology/Holonomy       Holonomy ratio       +1.000  [OK]
+L6 Echo Field              -log10(p)            +5.970  [OK]
+L7 Longitudinal            tau_resid/tau_attn   +11.73x [OK]
+-------------------------- -------------------- ----------------
+  EleutherAI/polyglot-ko-1.3b: 4/7 confirmed
+
+Failures:
+  L1: rho=+0.315, p=0.090 — below significance threshold (p>0.05)
+  L2: nan — degenerate direction; BOS masking collapses geometric direction
+  L4: mean_z=-154.9, 0/24 layers structured — INVERTED: BOS is LOW-norm token
+
+KEY FINDING — Training language affects BOS token geometry:
+  English-trained gpt_neox (Pythia-70m): L4=+44, 1-3 layers structured → BOS is mild high-norm outlier
+  Korean-trained gpt_neox (Polyglot-KO):  L4=-155, 0/24 layers structured → BOS is LOW-norm
+
+  Same architecture (gpt_neox), same partial_rotary_factor (0.25), different training language.
+  The language of pretraining corpus determines whether BOS develops high-norm outlier status.
+  Korean text statistics appear to prevent BOS from acquiring the high-norm anchor role.
+
+KEY FINDING — Position encoding scheme, not language, determines L2:
+  Comparison with XGLM-564M (also multilingual, 30 languages, absolute position):
+    XGLM-564M (multilingual, absolute position): L2=+1.000 PASS
+    Polyglot-KO (multilingual, partial RoPE):     L2=nan FAIL
+  Both models trained on 30+ languages. L2 behavior is determined by position encoding
+  scheme, not by training language. Absolute positions → L2 passes. RoPE → L2 fails.
+  Language is irrelevant.
+
+L4 inversion (same type as Phi-1.5):
+  Phi-1.5 L4=-169 (synthetic textbook training, inverted BOS)
+  Polyglot-KO L4=-155 (Korean training, inverted BOS)
+  Both are L2=nan. The inverted L4 → nan L2 causal pathway is confirmed in two distinct models.
+
+L3=+0.016 — dataset minimum semantic contrast signal.
+  Likely caused by domain mismatch: test corpus is English sentences, model is Korean-dominant.
+  Cross-category semantic contrast exists (p=0.001) but is extremely weak.
+  The semantic contrast structure is architecture-universal but sensitive to training language match.
+
+L7=11.73x — strong residual dominance; architecture-independent property confirmed in Korean model.

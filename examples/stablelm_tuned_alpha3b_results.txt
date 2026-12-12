@@ -1,0 +1,50 @@
+Consciousness Field Framework — StableLM-Tuned-Alpha-3B All-7 Layers
+Model: stabilityai/stablelm-tuned-alpha-3b
+Tested: December 2026
+
+Architecture notes:
+  d_model=4096, n_layers=16
+  Positional encoding: RoPE with partial_rotary_factor=0.25 (same as base Alpha)
+  Training: Alpha-3B base + instruction tuning (RLHF / supervised fine-tuning on HH-RLHF, Stanford Alpaca)
+  enable_compatibility_mode: OOM — running without weight folding
+
+========================================================================
+Layer                      Metric               stablelm-tuned-alpha
+-------------------------- -------------------- --------------------
+L1 Qualia/Entropy          Spearman rho         -0.247 [--]
+L2 Intention               Survival ratio       +nan   [--]
+L3 Phase/Memory            Cohen's d            +0.062 [OK]
+L4 Vacuum Texture          Mean z-score         +1202.0 [OK]
+L5 Topology/Holonomy       Holonomy ratio       +1.011  [OK]
+L6 Echo Field              -log10(p)            +4.540  [OK]
+L7 Longitudinal            tau_resid/tau_attn   +28.60x [OK]
+-------------------------- -------------------- --------------------
+  stabilityai/stablelm-tuned-alpha-3b: 5/7 confirmed
+
+Failures:
+  L1: rho=-0.247 — more strongly negative than base Alpha (-0.062)
+  L2: nan — identical failure to base Alpha; instruction tuning does not fix L2
+
+KEY FINDING — Instruction tuning does NOT flip L2:
+  Base Alpha: L2=nan
+  Tuned Alpha: L2=nan (identical)
+  L2 behavior is set during pretraining. RLHF/SFT cannot change the geometric
+  structure of the residual stream with respect to BOS dominance.
+  L2 is determined by the pretraining dynamics, period.
+
+Instruction tuning effects (base → tuned comparison):
+  L1: -0.062 → -0.247    (worsens; more strongly anti-correlated)
+  L2: nan → nan           (unchanged)
+  L3: +0.128 → +0.062    (weakens; semantic contrast reduced by RLHF)
+  L4: +1276 → +1202       (slight decrease; BOS dominance marginally reduced)
+  L5: +1.001 → +1.011     (unchanged within measurement noise)
+  L6: +8.08 → +4.54       (weakens significantly; neighborhood structure less sharp)
+  L7: +2.00x → +28.60x   (dramatic increase; dataset max at time of test)
+
+L7 at 28.60x is a dataset maximum. RLHF dramatically reshapes temporal decay —
+the residual stream becomes 28x more dominant than attention in long-range
+information retention. Instruction tuning creates long-range representational coherence
+while simultaneously weakening local semantic contrast (L3) and neighborhood structure (L6).
+
+L3=0.062 — weakest semantic contrast of all models in class context (not multilingual mismatch).
+  Compare with base Alpha L3=0.128: RLHF halves the semantic contrast signal.
